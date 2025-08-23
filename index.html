@@ -106,6 +106,14 @@
       background-color: #007BFF;
       border-radius: 7px;
     }
+    /* pequeños ajustes para los botones extra */
+    #btn-random-address {
+      background-color: #ff8c42;
+      color: #fff;
+    }
+    #btn-random-address:hover {
+      background-color: #e07a20;
+    }
   </style>
 </head>
 
@@ -124,6 +132,15 @@
       </g>
       </svg>
     <button type="button" id="btn-nuevonombre">Nombre</button>
+
+    <!-- NUEVOS CAMPOS: Dirección y País -->
+    <label for="direccion">Dirección</label>
+    <input id="direccion" type="text" placeholder="Street 12 Avn 4">
+    <button type="button" id="btn-random-address">Generar dirección random</button>
+
+    <label for="pais">País</label>
+    <input id="pais" type="text" placeholder="United States">
+
     <button type="button" onclick="location.reload()">Recargar</button>
     <button id="descargar" type="button">Descargar</button>
   </form>
@@ -177,7 +194,7 @@
 
 
     var dob = new fabric.Text(birthDate.toLocaleDateString("en-US", options), {
-      left: 359,
+      left: 355, 
       top: 205,
       fontFamily: 'Arial',
       fontSize: 33,
@@ -188,7 +205,11 @@
     // Agregar el texto al canvas
     canvas.add(dob);
 
-    var address = new fabric.Text('Street ' + randomStreetNumber() + " Avn " + randomStreetNumber(), {
+    // Dirección: primero tomar de cache o generar random
+    var savedAddress = localStorage.getItem("direccionAmazon");
+    var initialAddressText = savedAddress || ('Street ' + randomStreetNumber() + " Avn " + randomStreetNumber());
+
+    var address = new fabric.Text(initialAddressText, {
       left: 411,
       top: 263,
       fontFamily: 'Arial',
@@ -201,8 +222,8 @@
     canvas.add(address);
 
     var phoneNumber = new fabric.Text(getRandomPhoneNumber(), {
-      left: 390,
-      top: 318,
+      left: 440,
+      top: 319,
       fontFamily: 'Arial',
       fontSize: 32,
       fontWeight: 'bold',
@@ -212,7 +233,11 @@
     // Agregar el texto al canvas
     canvas.add(phoneNumber);
 
-    var country = new fabric.Text("United States", {
+    // País: tomar de cache o 'United States' por defecto
+    var savedCountry = localStorage.getItem("paisAmazon");
+    var initialCountry = savedCountry || 'United States';
+
+    var country = new fabric.Text(initialCountry, {
       left: 210,
       top: 419,
       fontFamily: 'Arial',
@@ -229,9 +254,9 @@
 
     var issue = new fabric.Text(issueDate.toLocaleDateString("en-US", options), {
       left: 170,
-      top: 465,
+      top: 464,
       fontFamily: 'Arial',
-      fontSize: 32,
+      fontSize: 30,
       fontWeight: 'bold',
       fill: 'black'
     });
@@ -243,9 +268,9 @@
 
     var issue = new fabric.Text(issueDate.toLocaleDateString("en-US", options), {
       left: 474,
-      top: 467,
+      top: 463,
       fontFamily: 'Arial',
-      fontSize: 32,
+      fontSize: 30,
       fontWeight: 'bold',
       fill: 'black'
     });
@@ -292,8 +317,35 @@
       canvas.renderAll();
     }
 
+    // NUEVAS FUNCIONES: direccion y pais
+    function onAddressChange(e){
+      localStorage.setItem("direccionAmazon", e.target.value);
+      address.text = e.target.value;
+      canvas.renderAll();
+    }
+
+    function onCountryChange(e){
+      localStorage.setItem("paisAmazon", e.target.value);
+      country.text = e.target.value;
+      canvas.renderAll();
+    }
+
     document.querySelector("#nombre").addEventListener("input", onNameChange);
-   
+
+    // Inicializar los valores de los inputs con lo guardado en localStorage o por defecto
+    document.querySelector("#direccion").value = localStorage.getItem("direccionAmazon") || initialAddressText;
+    document.querySelector("#pais").value = localStorage.getItem("paisAmazon") || initialCountry;
+
+    document.querySelector("#direccion").addEventListener("input", onAddressChange);
+    document.querySelector("#pais").addEventListener("input", onCountryChange);
+
+    // Botón para generar dirección aleatoria
+    document.querySelector("#btn-random-address").addEventListener("click", function(){
+      var generated = 'Street ' + randomStreetNumber() + " Avn " + randomStreetNumber();
+      document.querySelector("#direccion").value = generated;
+      // disparar la función de cambio manualmente
+      onAddressChange({ target: document.querySelector("#direccion") });
+    });
 
     document.querySelector("#descargar").addEventListener("click", (e) => {
       e.preventDefault();
